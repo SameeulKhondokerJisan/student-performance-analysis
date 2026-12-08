@@ -123,8 +123,13 @@
             <input class="btn btn-primary" type="submit" value="Predict your Maths Score" required />
         </div>
     </form>
+    {% if error %}
+    <p class="alert alert-danger">{{ error }}</p>
+    {% endif %}
+    {% if results is defined %}
     <h2>
-       The Prediction is {{results}}
+       Predicted math score: {{ results }}
     </h2>
-   <body>
+    {% endif %}
+   </body>
 </html>

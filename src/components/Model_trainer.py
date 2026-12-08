@@ -1,14 +1,20 @@
 import os
 import sys
-from src.logger import logging
 from dataclasses import dataclass
-from sklearn.metrics import r2_score
+
 from catboost import CatBoostRegressor
-from src.exception import CustomException
-from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import (
+    AdaBoostRegressor,
+    GradientBoostingRegressor,
+    RandomForestRegressor,
+)
 from sklearn.linear_model import LinearRegression
-from src.utils import save_object,evaluate_models
-from sklearn.ensemble import AdaBoostRegressor, GradientBoostingRegressor, RandomForestRegressor
+from sklearn.metrics import r2_score
+from sklearn.tree import DecisionTreeRegressor
+
+from src.exception import CustomException
+from src.logger import logging
+from src.utils import evaluate_models, save_object
 
 
 @dataclass
@@ -85,7 +91,7 @@ class ModelTrainer:
 
             if best_model_score<0.6:
                 raise CustomException("No best model found")
-            logging.info(f"Best found model on both training and testing dataset")
+            logging.info("Best found model on both training and testing dataset")
 
             save_object(
                 file_path=self.model_trainer_config.trained_model_file_path,
