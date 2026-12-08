@@ -1,4 +1,8 @@
 """Tests for the Flask app and the saved model. They load Artifacts/Model.pkl and Artifacts/Preprocessor.pkl."""
+import re
+import shutil
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -66,3 +70,37 @@ def test_json_api(client):
     assert response.status_code == 200
     assert isinstance(response.get_json()["math_score"], float)
     assert client.post("/api/predict", json={}).status_code == 400
+
+
+def test_form_labels_match_the_score_fields():
+    html = Path("templates/home.html").read_text(encoding="utf-8")
+    labels = dict((field, text) for field, text in re.findall(r'<label[^>]*for="(\w+)"[^>]*>([^<]+)</label>', html))
+    assert labels["reading_score"].startswith("Reading Score")
+    assert labels["writing_score"].startswith("Writing Score")
+    for field in ("reading_score", "writing_score"):
+        assert re.search(rf'<input[^>]*id="{field}"[^>]*name="{field}"', html)
+
+
+@pytest.mark.parametrize("field,value", [("gender", "other"), ("lunch", "premium")])
+def test_unknown_category_returns_400(client, field, value):
+    response = client.post("/", data={**FORM, field: value})
+    assert response.status_code == 400
+    assert b"must be one of" in response.data
+
+
+@pytest.mark.parametrize("payload", [[1, 2], "text", 5])
+def test_json_api_rejects_non_objects(client, payload):
+    response = client.post("/api/predict", json=payload)
+    assert response.status_code == 400
+
+
+def test_ingestion_returns_train_then_test(tmp_path, monkeypatch):
+    from src.components.Data_ingestion import DataIngestion
+
+    data_dir = tmp_path / "Notebook_Experiments" / "Data"
+    data_dir.mkdir(parents=True)
+    shutil.copy(Path("Notebook_Experiments/Data/stud.csv"), data_dir / "stud.csv")
+    monkeypatch.chdir(tmp_path)
+    train_path, test_path = DataIngestion().initiate_data_ingestion()
+    assert len(pd.read_csv(train_path)) == 800
+    assert len(pd.read_csv(test_path)) == 200

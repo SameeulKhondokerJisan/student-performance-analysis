@@ -10,12 +10,12 @@ A machine learning pipeline and Flask web app that predicts a student's math sco
 
 ## How it works
 
-1. `src/components/Data_ingestion.py` reads the data and makes the train/test split (`Artifacts/Train_Data.csv`, `Artifacts/Test_Data.csv`).
+1. `src/components/Data_ingestion.py` reads the data and makes an 800/200 train/test split (`Artifacts/Train_Data.csv`, `Artifacts/Test_Data.csv`).
 2. `src/components/Data_transformation.py` builds the preprocessor: median imputation and scaling for the two scores, most-frequent imputation, one-hot encoding and scaling for the five categories (`Artifacts/Preprocessor.pkl`).
-3. `src/components/Model_trainer.py` tunes six regressors with grid search (Random Forest, Decision Tree, Gradient Boosting, Linear Regression, CatBoost, AdaBoost) and saves the one with the best test R² (`Artifacts/Model.pkl`), provided it reaches 0.6. The saved model is a Linear Regression.
+3. `src/components/Model_trainer.py` tunes six regressors with grid search (Random Forest, Decision Tree, Gradient Boosting, Linear Regression, CatBoost, AdaBoost) and saves the one with the best R² on the 200-row test split (`Artifacts/Model.pkl`), provided it reaches 0.6. The saved model is a Linear Regression with a test R² of 0.88.
 4. `app.py` serves a form at `/` and a JSON endpoint at `/api/predict`, both through `src/pipeline/Prediction_pipeline.py`.
 
-Run the training pipeline again with `python src/components/Data_ingestion.py`.
+Retrain with `python -m src.pipeline.Training_pipeline` from the repository root. It rewrites the files in `Artifacts/`.
 
 ## Run it
 

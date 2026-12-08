@@ -1,7 +1,9 @@
 """Flask app that predicts a student's math score from the form on the home page or from JSON."""
+from functools import lru_cache
+
 from flask import Flask, jsonify, render_template, request
 
-from src.pipeline.Prediction_pipeline import CustomData, PredictPipeline
+from src.pipeline.Prediction_pipeline import CustomData, PredictPipeline, load_artifacts
 
 application = Flask(__name__)
 app = application
@@ -16,6 +18,17 @@ CATEGORICAL = {
 SCORES = ("reading_score", "writing_score")
 
 
+@lru_cache(maxsize=1)
+def known_categories():
+    """Category values the saved preprocessor was fitted on; anything else would make the encoder fail."""
+    _, preprocessor = load_artifacts()
+    for name, transformer, columns in preprocessor.transformers_:
+        if name == "cat_pipelines":
+            encoder = transformer.named_steps["one_hot_encoder"]
+            return {col: {str(v) for v in cats} for col, cats in zip(columns, encoder.categories_)}
+    return {}
+
+
 def parse_inputs(source):
     """Read the five categories and two scores; return (fields, error message)."""
     fields = {}
@@ -23,6 +36,9 @@ def parse_inputs(source):
         value = source.get(form_name) or source.get(key)
         if not value:
             return None, f"Missing value for {form_name}."
+        allowed = known_categories().get(key)
+        if allowed and value not in allowed:
+            return None, f"{form_name} must be one of: {', '.join(sorted(allowed))}."
         fields[key] = value
     for key in SCORES:
         try:
@@ -53,7 +69,10 @@ def predict_datapoint():
 @app.post("/api/predict")
 def predict_api():
     """JSON version of the form: {"gender": ..., "race_ethnicity": ..., ..., "reading_score": 72, "writing_score": 74}."""
-    fields, error = parse_inputs(request.get_json(silent=True) or {})
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(error="Send a JSON object with the seven fields."), 400
+    fields, error = parse_inputs(payload)
     if error:
         return jsonify(error=error), 400
     return jsonify(math_score=round(predict_math_score(fields), 2))

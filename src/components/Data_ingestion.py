@@ -22,7 +22,7 @@ class DataIngestion:
     def initiate_data_ingestion(self):
         logging.info("Data Ingestion Started")
         try:
-            data=pd.read_csv('Notebook_Experiments\Data\stud.csv')
+            data=pd.read_csv(os.path.join('Notebook_Experiments', 'Data', 'stud.csv'))
             logging.info('Read the dataset as dataframe')
 
             os.makedirs(os.path.dirname(os.path.join(self.ingestion_config.raw_data_path)), exist_ok=True)
@@ -38,7 +38,7 @@ class DataIngestion:
             logging.info("Created the train and test data files")
             logging.info("Data ingestion completed")
 
-            return (self.ingestion_config.test_data_path,self.ingestion_config.train_data_path)
+            return (self.ingestion_config.train_data_path, self.ingestion_config.test_data_path)
                 
         except Exception as e:
             logging.info("Excpetion occured while ingesting the data")
