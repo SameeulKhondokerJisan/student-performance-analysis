@@ -69,6 +69,10 @@ tests/                  pytest tests
 app.py                  Flask app
 ```
 
+## Credits
+
+This project started from code by Kalyan, who is named as the author in `setup.py`.
+
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
