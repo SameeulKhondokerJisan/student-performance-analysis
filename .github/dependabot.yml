@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # scikit-learn and numpy stay pinned to the versions the saved model needs (see requirements.txt).
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: scikit-learn
+      - dependency-name: numpy
+    groups:
+      python-packages:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: python
+        versions: [">=3.13"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

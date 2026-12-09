@@ -1,15 +1,17 @@
 import os
 import sys
-import numpy as np 
+from dataclasses import dataclass
+
+import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from src.exception import CustomException
 from src.logger import logging
 from src.utils import save_object
-from dataclasses import dataclass
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
-from src.exception import CustomException
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
 
 @dataclass
@@ -62,7 +64,6 @@ class DataTransformation:
             preprocessing_obj=self.get_data_transformer_object()
 
             target_column_name="math_score"
-            numerical_columns = ["writing_score", "reading_score"]
 
             logging.info(f'Train Data Before Transformation:\n {train_df.head()}')
             logging.info(f'Test Data Before Transformation:\n {test_df.head()}')
@@ -79,7 +80,7 @@ class DataTransformation:
             logging.info(f'Target Test Data After Transformation:\n {target_feature_test_df.head()}')
 
             logging.info(
-                f"Applying preprocessing object on training dataframe and testing dataframe."
+                "Applying preprocessing object on training dataframe and testing dataframe."
             )
 
             input_feature_train_arr=preprocessing_obj.fit_transform(input_feature_train_df)
@@ -93,7 +94,7 @@ class DataTransformation:
             ]
             test_arr = np.c_[input_feature_test_arr, np.array(target_feature_test_df)]
 
-            logging.info(f"Saved preprocessing object.")
+            logging.info("Saved preprocessing object.")
 
             save_object(
                 file_path=self.data_transformation_config.preprocessor_obj_file_path,

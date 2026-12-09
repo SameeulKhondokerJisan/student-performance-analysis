@@ -107,24 +107,29 @@
 
 
         <div class="mb-3">
-            <label class="form-label">Writing Score out of 100</label>
-            <input class="form-control" type="number" name="reading_score"
+            <label class="form-label" for="reading_score">Reading Score out of 100</label>
+            <input class="form-control" type="number" id="reading_score" name="reading_score"
                 placeholder="Enter your Reading score" min='0' max='100' />
         </div>
 
 
         <div class="mb-3">
-            <label class="form-label">Reading Score out of 100</label>
-            <input class="form-control" type="number" name="writing_score"
-                placeholder="Enter your Reading Score" min='0' max='100' />
+            <label class="form-label" for="writing_score">Writing Score out of 100</label>
+            <input class="form-control" type="number" id="writing_score" name="writing_score"
+                placeholder="Enter your Writing score" min='0' max='100' />
         </div>
 
         <div class="mb-3">
             <input class="btn btn-primary" type="submit" value="Predict your Maths Score" required />
         </div>
     </form>
+    {% if error %}
+    <p class="alert alert-danger">{{ error }}</p>
+    {% endif %}
+    {% if results is defined %}
     <h2>
-       The Prediction is {{results}}
+       Predicted math score: {{ results }}
     </h2>
-   <body>
+    {% endif %}
+   </body>
 </html>

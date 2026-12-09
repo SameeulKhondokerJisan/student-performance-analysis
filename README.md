@@ -1,182 +1,78 @@
-# 🎓 Student Performance Analysis & Prediction
+# Student Performance Analysis and Prediction
 
-## 📌 Overview
+[![CI](https://github.com/SameeulKhondokerJisan/student-performance-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/SameeulKhondokerJisan/student-performance-analysis/actions/workflows/ci.yml)
 
-The Student Performance Prediction System is a machine learning-based web application designed to predict student academic performance using demographic, social, and educational factors.
+A machine learning pipeline and Flask web app that predicts a student's math score from gender, race/ethnicity group, parental education, lunch type, test preparation and the reading and writing scores.
 
-This project focuses on applying data analysis, preprocessing, feature engineering, and supervised machine learning techniques to identify patterns affecting student outcomes. The system helps demonstrate how predictive analytics can support academic monitoring and performance evaluation.
+## Data
 
----
+`Notebook_Experiments/Data/stud.csv`: 1,000 students with `gender`, `race_ethnicity`, `parental_level_of_education`, `lunch`, `test_preparation_course` and `math_score`, `reading_score`, `writing_score`. The exploratory analysis is in `Notebook_Experiments/Exploratory_Data_Analysis.ipynb` and the model comparison in `Notebook_Experiments/Model_Training.ipynb`.
 
-# 📊 Data
+## How it works
 
-`Notebook_Experiments/Data/stud.csv` — 1,000 students with `gender`, `race_ethnicity`, `parental_level_of_education`, `lunch`, `test_preparation_course` and `math_score` / `reading_score` / `writing_score`. The exploratory analysis lives in `Notebook_Experiments/Exploratory_Data_Analysis.ipynb`.
+1. `src/components/Data_ingestion.py` reads the data and makes an 800/200 train/test split (`Artifacts/Train_Data.csv`, `Artifacts/Test_Data.csv`).
+2. `src/components/Data_transformation.py` builds the preprocessor: median imputation and scaling for the two scores, most-frequent imputation, one-hot encoding and scaling for the five categories (`Artifacts/Preprocessor.pkl`).
+3. `src/components/Model_trainer.py` tunes six regressors with grid search (Random Forest, Decision Tree, Gradient Boosting, Linear Regression, CatBoost, AdaBoost) and saves the one with the best R² on the 200-row test split (`Artifacts/Model.pkl`), provided it reaches 0.6. The saved model is a Linear Regression with a test R² of 0.88.
+4. `app.py` serves a form at `/` and a JSON endpoint at `/api/predict`, both through `src/pipeline/Prediction_pipeline.py`.
 
----
+Retrain with `python -m src.pipeline.Training_pipeline` from the repository root. It rewrites the files in `Artifacts/`.
 
-# 🚀 Features
+## Run it
 
-- Student score prediction using machine learning
-- Data preprocessing and feature engineering
-- Interactive Flask-based web interface
-- End-to-end ML pipeline
-- Model training and evaluation
-- REST-style prediction workflow
-- Docker support for deployment
-- Clean modular project structure
-
----
-
-# 🛠️ Tech Stack
-
-## Machine Learning & Data Analysis
-- Pandas
-- NumPy
-- Scikit-learn
-- CatBoost
-
-## Data Visualization
-- Matplotlib
-- Seaborn
-
-## Backend & Deployment
-- Flask
-- Docker
-- Dill
-
----
-
-# 📊 Machine Learning Workflow
-
-The project follows a complete ML pipeline including:
-
-- Data ingestion
-- Data cleaning
-- Feature transformation
-- Model training
-- Model evaluation
-- Prediction pipeline deployment
-
-The trained model predicts student performance based on multiple educational and behavioral attributes.
-
----
-
-# 📂 Project Structure
-
-```txt
-Artifacts/
-Notebook_Experiments/
-src/
-templates/
-static/
-app.py
-requirements.txt
-Dockerfile
-setup.py
-```
-
----
-
-# ⚙️ Installation Guide
-
-## 1️⃣ Clone Repository
+Use Python 3.12: the saved model was made with scikit-learn 1.3.2, which has no wheels for newer Python versions, so the versions in `requirements.txt` are pinned.
 
 ```bash
-git clone https://github.com/SameeulKhondokerJisan/student-performance-prediction.git
-cd student-performance-prediction
-```
-
----
-
-## 2️⃣ Create Virtual Environment
-
-```bash
-conda create -p venv python=3.10 -y
-```
-
----
-
-## 3️⃣ Activate Environment
-
-```bash
-conda activate venv/
-```
-
----
-
-## 4️⃣ Install Dependencies
-
-```bash
+git clone https://github.com/SameeulKhondokerJisan/student-performance-analysis.git
+cd student-performance-analysis
+python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-```
-
----
-
-## 5️⃣ Run Application
-
-```bash
 python app.py
 ```
 
----
-
-# 🐳 Docker Support
-
-## Build Docker Image
+Open `http://localhost:8080`. The JSON endpoint takes the same fields:
 
 ```bash
-docker build -t student-performance-prediction .
+curl -X POST http://localhost:8080/api/predict -H "Content-Type: application/json" \
+  -d '{"gender": "female", "race_ethnicity": "group B", "parental_level_of_education": "bachelor'"'"'s degree", "lunch": "standard", "test_preparation_course": "none", "reading_score": 72, "writing_score": 74}'
 ```
 
-## Run Docker Container
+Scores must be numbers from 0 to 100; missing or invalid input returns HTTP 400 with a message.
+
+## Docker
 
 ```bash
-docker run -p 5000:5000 student-performance-prediction
+docker build -t student-performance .
+docker run -p 8080:8080 student-performance
 ```
 
----
+The image runs the app with gunicorn as a non-root user.
 
-# 📈 Key Functionalities
+## Tests
 
-- Predicts student academic outcomes
-- Performs automated preprocessing
-- Uses CatBoost regression model
-- Provides real-time predictions
-- Supports scalable deployment workflow
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+python -m pytest -q
+```
 
----
+The tests load the saved model, check that reading and writing scores reach the model in the right columns, and cover the form, the JSON endpoint and invalid input. GitHub Actions runs them, builds the Docker image and requests the home page on every push and pull request.
 
-# 🧠 Learning Outcomes
+## Project structure
 
-This project demonstrates practical understanding of:
+```text
+Artifacts/              train/test data, preprocessor and model (pickles)
+Notebook_Experiments/   EDA and model comparison notebooks, raw data
+src/components/         ingestion, transformation, training
+src/pipeline/           prediction pipeline
+templates/, static/     web form
+tests/                  pytest tests
+app.py                  Flask app
+```
 
-- Machine Learning Engineering
-- Data Preprocessing
-- Feature Engineering
-- Model Deployment
-- Flask Application Development
-- Docker-based Containerization
-- End-to-End ML Pipeline Design
+## Credits
 
----
+This project started from code by Kalyan, who is named as the author in `setup.py`.
 
-# 🔮 Future Improvements
+## License
 
-- User authentication system
-- Advanced analytics dashboard
-- Multiple ML model comparison
-- Cloud deployment integration
-- Real-time monitoring system
-- Improved UI/UX design
-
----
-
-# 📌 Conclusion
-
-The Student Performance Prediction System showcases the implementation of an end-to-end machine learning solution for educational analytics. It combines data science, backend development, and deployment concepts into a structured predictive application.
-
----
-
-## 👤 Author
-
-**Sameeul Khondoker Jisan** — Data Analyst · [Portfolio](https://sameeulkhondokerjisan.github.io/my-portfolio/) · [LinkedIn](https://www.linkedin.com/in/mrkhondoker/)
+GPL-3.0. See [LICENSE](LICENSE).

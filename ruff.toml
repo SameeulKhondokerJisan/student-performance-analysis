@@ -1,0 +1,5 @@
+# Lint rules checked in CI. The notebooks are exploratory and are not linted.
+extend-exclude = ["Notebook_Experiments"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]

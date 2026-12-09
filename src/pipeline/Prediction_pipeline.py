@@ -1,8 +1,22 @@
 import os
 import sys
+from functools import lru_cache
+
 import pandas as pd
-from src.utils import load_object
+
 from src.exception import CustomException
+from src.logger import logging
+from src.utils import load_object
+
+
+@lru_cache(maxsize=1)
+def load_artifacts():
+    """Load the trained model and the preprocessor once per process, not on every request."""
+    model = load_object(file_path=os.path.join("Artifacts", "Model.pkl"))
+    preprocessor = load_object(file_path=os.path.join("Artifacts", "Preprocessor.pkl"))
+    logging.info("Loaded Artifacts/Model.pkl and Artifacts/Preprocessor.pkl")
+    return model, preprocessor
+
 
 class PredictPipeline:
     def __init__(self):
@@ -10,12 +24,7 @@ class PredictPipeline:
 
     def predict(self,features):
         try:
-            model_path=os.path.join("Artifacts","Model.pkl")
-            preprocessor_path=os.path.join('Artifacts','Preprocessor.pkl')
-            print("Before Loading")
-            model=load_object(file_path=model_path)
-            preprocessor=load_object(file_path=preprocessor_path)
-            print("After Loading")
+            model, preprocessor = load_artifacts()
             data_scaled=preprocessor.transform(features)
             preds=model.predict(data_scaled)
             return preds
